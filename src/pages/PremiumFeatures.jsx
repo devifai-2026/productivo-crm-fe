@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import useAuthStore from '../store/authStore';
 import useWhatsappAddonStore from '../store/whatsappAddonStore';
 import { whatsappAddonAPI } from '../services/api';
+import { openCashfreeCheckout } from '../services/cashfreeCheckout';
 import api from '../config/api';
 import Header from '../components/layout/Header';
 import Card from '../components/ui/Card';
@@ -193,14 +194,27 @@ export default function PremiumFeatures({ onMenuClick }) {
           ? ['invoice', 'task_reminder', 'meeting_invite']
           : [selection];
       const res = await whatsappAddonAPI.initiatePurchase({ features: featuresToBuy });
-      const url = res.data?.paymentUrl;
-      if (!url) {
-        toast.error('Payment URL not received. Please try again.');
+      const { paymentSessionId, purchaseId } = res.data || {};
+      if (!paymentSessionId) {
+        toast.error('Could not start payment. Please try again.');
         return;
       }
-      window.location.href = url;
+      setModalOpen(false);
+      // Open Cashfree hosted checkout as a modal over this page.
+      await openCashfreeCheckout({ paymentSessionId });
+      // Modal closed — confirm status with our backend.
+      const verify = await api.get(`/payments/verify?pid=${purchaseId}`);
+      const status = verify.data?.status;
+      if (status === 'paid') {
+        toast.success('Payment received — your add-ons are unlocked.');
+        fetchAddons();
+      } else if (status === 'pending') {
+        toast('Payment still processing. Refresh in a minute.', { icon: '⏳' });
+      } else {
+        toast.error('Payment was not completed.');
+      }
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to start payment.');
+      toast.error(err.response?.data?.error || err.message || 'Failed to start payment.');
     } finally {
       setSubmitting(false);
     }
