@@ -7,12 +7,11 @@ import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
 
 export default function Login() {
-  const [mode, setMode] = useState('password'); // 'password' | 'mpin' | 'biometric'
+  const [mode, setMode] = useState('password'); // 'password' | 'mpin'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [mpin, setMpin] = useState('');
   const [mpinError, setMpinError] = useState('');
-  const [biometricAvailable, setBiometricAvailable] = useState(false);
   const [mpinEnabled, setMpinEnabled] = useState(false);
   const { login, isLoading, error, clearError } = useAuthStore();
   const navigate = useNavigate();
@@ -23,13 +22,6 @@ export default function Login() {
     const hasMpin = localStorage.getItem('mpin_enabled') === 'true';
     if (savedEmail) setEmail(savedEmail);
     if (hasMpin) setMpinEnabled(true);
-
-    // Check WebAuthn (fingerprint/biometric) availability
-    if (window.PublicKeyCredential) {
-      PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
-        .then((available) => setBiometricAvailable(available))
-        .catch(() => {});
-    }
   }, []);
 
   const handlePasswordLogin = async (e) => {
@@ -62,34 +54,6 @@ export default function Login() {
       }
     } catch (err) {
       setMpinError(err.response?.data?.error || 'Invalid MPIN');
-    }
-  };
-
-  const handleBiometricLogin = async () => {
-    try {
-      // Use WebAuthn platform authenticator (fingerprint/face)
-      const credential = await navigator.credentials.get({
-        publicKey: {
-          challenge: new Uint8Array(32),
-          timeout: 60000,
-          userVerification: 'required',
-          rpId: window.location.hostname,
-          allowCredentials: [],
-        },
-      });
-
-      // If biometric passes, we trust the stored session
-      const savedToken = localStorage.getItem('token');
-      if (savedToken) {
-        // Re-initialize with existing token
-        await useAuthStore.getState().initialize();
-        navigate('/');
-      } else {
-        setMode('password');
-      }
-    } catch (err) {
-      // User cancelled or biometric failed — fall back to password
-      console.warn('Biometric auth failed:', err.message);
     }
   };
 
@@ -200,7 +164,7 @@ export default function Login() {
         )}
 
         {/* Quick login options */}
-        {mode === 'password' && (mpinEnabled || biometricAvailable) && (
+        {mode === 'password' && mpinEnabled && (
           <div className="mt-6">
             <div className="relative mb-4">
               <div className="absolute inset-0 flex items-center">
@@ -211,29 +175,14 @@ export default function Login() {
               </div>
             </div>
 
-            <div className="flex gap-3">
-              {mpinEnabled && (
-                <button
-                  type="button"
-                  onClick={() => setMode('mpin')}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-                >
-                  <Icon icon="lucide:shield" className="w-4 h-4" />
-                  MPIN
-                </button>
-              )}
-
-              {biometricAvailable && (
-                <button
-                  type="button"
-                  onClick={handleBiometricLogin}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-                >
-                  <Icon icon="lucide:fingerprint" className="w-4 h-4" />
-                  Fingerprint
-                </button>
-              )}
-            </div>
+            <button
+              type="button"
+              onClick={() => setMode('mpin')}
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+            >
+              <Icon icon="lucide:shield" className="w-4 h-4" />
+              Login with MPIN
+            </button>
           </div>
         )}
       </div>
