@@ -5,6 +5,7 @@ import useAuthStore from '../store/authStore';
 import { authAPI } from '../services/api';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
+import BoltP from '../components/ui/BoltP';
 
 export default function Login() {
   const [mode, setMode] = useState('password'); // 'password' | 'mpin'
@@ -62,9 +63,7 @@ export default function Login() {
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-10">
-          <div className="w-14 h-14 rounded-2xl bg-blue-600 dark:bg-blue-500 flex items-center justify-center mx-auto mb-5">
-            <Icon icon="lucide:zap" className="w-7 h-7 text-white" />
-          </div>
+          <BoltP className="w-14 h-14 mx-auto mb-5 drop-shadow-[0_0_16px_rgba(129,140,248,0.45)]" />
           <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50 tracking-tight">
             Welcome back
           </h1>
