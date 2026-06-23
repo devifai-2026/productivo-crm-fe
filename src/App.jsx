@@ -35,6 +35,7 @@ import OrganizationDetail from './pages/OrganizationDetail';
 import CreateOrganization from './pages/CreateOrganization';
 import Settings from './pages/Settings';
 import Users from './pages/Users';
+import AllUsers from './pages/AllUsers';
 import UserDetail from './pages/UserDetail';
 import Conversations from './pages/Conversations';
 import SuperAdminPanel from './pages/SuperAdminPanel';
@@ -160,6 +161,7 @@ function AppRoutes() {
 
                   <Route path="/settings" element={<Settings onMenuClick={onMenuClick} />} />
                   <Route path="/users" element={<Users onMenuClick={onMenuClick} />} />
+                  <Route path="/all-users" element={<AllUsers onMenuClick={onMenuClick} />} />
                   <Route path="/users/:id" element={<UserDetail onMenuClick={onMenuClick} />} />
 
                   <Route path="/conversations" element={<PlanRoute><Conversations onMenuClick={onMenuClick} /></PlanRoute>} />

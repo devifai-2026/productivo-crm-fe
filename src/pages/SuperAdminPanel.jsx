@@ -73,6 +73,9 @@ export default function SuperAdminPanel({ onMenuClick }) {
   const [logPagination, setLogPagination] = useState({ total: 0, page: 1, pages: 1 });
   const [logType, setLogType] = useState('api');
   const [logSuccess, setLogSuccess] = useState('');
+  const [logRange, setLogRange] = useState('all'); // all | 24h | 7d | 30d | custom
+  const [logFrom, setLogFrom] = useState(''); // YYYY-MM-DD (custom range)
+  const [logTo, setLogTo] = useState('');     // YYYY-MM-DD (custom range)
   const [loadingOverview, setLoadingOverview] = useState(true);
   const [loadingLogs, setLoadingLogs] = useState(false);
   // Initial tab can be deep-linked via ?tab= (e.g. from the Dashboard "Management" links).
@@ -153,6 +156,18 @@ export default function SuperAdminPanel({ onMenuClick }) {
     try {
       const params = { type: logType, page, limit: 50 };
       if (logSuccess !== '') params.success = logSuccess;
+
+      // Date range → startDate/endDate (ISO). 'all' sends neither = ALL TIME.
+      if (logRange !== 'all') {
+        if (logRange === 'custom') {
+          if (logFrom) params.startDate = new Date(`${logFrom}T00:00:00`).toISOString();
+          if (logTo) params.endDate = new Date(`${logTo}T23:59:59.999`).toISOString();
+        } else {
+          const ms = { '24h': 864e5, '7d': 7 * 864e5, '30d': 30 * 864e5 }[logRange];
+          if (ms) params.startDate = new Date(Date.now() - ms).toISOString();
+        }
+      }
+
       const res = await superAdminAPI.getLogs(params);
       const d = res.data?.data || {};
       setLogs(d.logs || []);
@@ -161,7 +176,7 @@ export default function SuperAdminPanel({ onMenuClick }) {
       setLogs([]);
     }
     setLoadingLogs(false);
-  }, [logType, logSuccess]);
+  }, [logType, logSuccess, logRange, logFrom, logTo]);
 
   const fetchPayments = useCallback(async (page = 1) => {
     setLoadingPayments(true);
@@ -673,6 +688,25 @@ export default function SuperAdminPanel({ onMenuClick }) {
                         }`}>{o.l}</button>
                     ))}
                   </div>
+                  <span className="w-px h-4 bg-white/10" />
+                  {/* date-range chips */}
+                  <div className="flex items-center gap-1">
+                    {[{ v: 'all', l: 'All Time' }, { v: '24h', l: '24h' }, { v: '7d', l: '7d' }, { v: '30d', l: '30d' }, { v: 'custom', l: 'Custom' }].map((o) => (
+                      <button key={o.v} onClick={() => setLogRange(o.v)}
+                        className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider border transition-colors ${
+                          logRange === o.v ? 'bg-amber-500/15 text-amber-300 border-amber-500/40' : 'bg-white/[0.03] text-slate-400 border-white/5 hover:text-slate-200'
+                        }`}>{o.l}</button>
+                    ))}
+                  </div>
+                  {logRange === 'custom' && (
+                    <div className="flex items-center gap-1">
+                      <input type="date" value={logFrom} max={logTo || undefined} onChange={(e) => setLogFrom(e.target.value)}
+                        className="bg-white/[0.03] text-slate-300 border border-white/10 rounded px-1.5 py-0.5 text-[10px] font-mono focus:border-amber-500/40 focus:outline-none [color-scheme:dark]" />
+                      <span className="text-[10px] text-slate-500">→</span>
+                      <input type="date" value={logTo} min={logFrom || undefined} onChange={(e) => setLogTo(e.target.value)}
+                        className="bg-white/[0.03] text-slate-300 border border-white/10 rounded px-1.5 py-0.5 text-[10px] font-mono focus:border-amber-500/40 focus:outline-none [color-scheme:dark]" />
+                    </div>
+                  )}
                   <span className="text-[10px] font-mono text-slate-500 ml-1">{logPagination.total} rows</span>
                 </div>
               }

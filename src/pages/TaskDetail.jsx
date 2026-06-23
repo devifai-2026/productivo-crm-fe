@@ -16,12 +16,15 @@ import Spinner from '../components/ui/Spinner';
 import Avatar from '../components/ui/Avatar';
 import Modal from '../components/ui/Modal';
 import TaskTimer from '../components/tasks/TaskTimer';
+import { SOCKET_URL } from '../config/env';
 
 const statusOptions = ['backlog', 'todo', 'in_progress', 'in_review', 'done'];
 
 // Resolve attachment URLs that were stored as relative `/api/v1/...` paths
 // against the API origin (the CRM is served from a different origin).
-const API_ORIGIN = (import.meta.env.VITE_API_URL || 'https://www.productivo.in/api/v1').replace(/\/api\/v1\/?$/, '');
+// Uses the central env config (isProd) — never reads VITE_API_URL directly,
+// so a local .env.local can't leak localhost into a production build.
+const API_ORIGIN = SOCKET_URL;
 const resolveAttachmentUrl = (url) => {
   if (!url) return url;
   if (url.startsWith('/api/')) return `${API_ORIGIN}${url}`;

@@ -10,7 +10,7 @@ import { API_BASE_URL } from '../../config/env';
 import Avatar from '../ui/Avatar';
 
 // Routes accessible on free plan (superadmin)
-const FREE_PLAN_ROUTES = new Set(['/', '/tasks', '/projects', '/clients', '/invoices', '/settings', '/premium', '/plan', '/organizations', '/users', '/usage', '/attendance', '/timesheet', '/org-tree']);
+const FREE_PLAN_ROUTES = new Set(['/', '/tasks', '/projects', '/clients', '/invoices', '/settings', '/premium', '/plan', '/organizations', '/users', '/all-users', '/usage', '/attendance', '/timesheet', '/org-tree']);
 
 const allNavItems = [
   // Shared
@@ -31,6 +31,7 @@ const allNavItems = [
   { path: '/daily-logger',  label: 'Daily Logger',    icon: 'lucide:notebook-pen',   roles: ['superadmin', 'org_admin', 'employee'] },
   // product_owner platform-level
   { path: '/users',         label: 'Accounts',        icon: 'lucide:shield-check',   roles: ['product_owner'] },
+  { path: '/all-users',     label: 'All Users',       icon: 'lucide:users-2',        roles: ['product_owner'] },
   { path: '/enquiries',     label: 'Leads',           icon: 'mdi:email-newsletter',  roles: ['product_owner'] },
   { path: '/superadmin',    label: 'Admin Panel',     icon: 'lucide:monitor-check',  roles: ['product_owner'] },
 ];

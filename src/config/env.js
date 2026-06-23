@@ -1,3 +1,5 @@
+// Always target the live API. Set to false locally only if you need to point at
+// a local backend during development — but it must ship as `true`.
 const isProd = true;
 
 export const API_BASE_URL = isProd

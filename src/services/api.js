@@ -183,6 +183,7 @@ export const projectMembersAPI = {
 
 export const superAdminAPI = {
   getUsers: (params) => api.get('/superadmin/users', { params }),
+  getAllUsers: (params) => api.get('/superadmin/all-users', { params }),
   getOverview: () => api.get('/superadmin/overview'),
   getLogs: (params) => api.get('/superadmin/logs', { params }),
   getPayments: (params) => api.get('/superadmin/payments', { params }),
