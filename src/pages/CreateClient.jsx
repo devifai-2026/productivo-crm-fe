@@ -197,8 +197,7 @@ export default function CreateClient({ onMenuClick }) {
                   Organization
                 </h2>
                 <Select
-                  label="Create client on behalf of *"
-                  required
+                  label="Create client on behalf of"
                   value={form.organizationId}
                   onChange={updateField('organizationId')}
                   placeholder="Select organization"

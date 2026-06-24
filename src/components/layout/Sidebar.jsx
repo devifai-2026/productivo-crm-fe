@@ -11,7 +11,7 @@ import { API_BASE_URL } from '../../config/env';
 import Avatar from '../ui/Avatar';
 
 // Routes accessible on free plan (superadmin)
-const FREE_PLAN_ROUTES = new Set(['/', '/tasks', '/projects', '/clients', '/invoices', '/settings', '/premium', '/plan', '/organizations', '/users', '/all-users', '/revenue', '/funnel', '/usage', '/attendance', '/timesheet', '/org-tree']);
+const FREE_PLAN_ROUTES = new Set(['/', '/tasks', '/projects', '/clients', '/invoices', '/settings', '/premium', '/plan', '/organizations', '/users', '/all-users', '/revenue', '/funnel', '/phone-requests', '/usage', '/attendance', '/timesheet', '/org-tree']);
 
 const allNavItems = [
   // Shared
@@ -35,6 +35,7 @@ const allNavItems = [
   { path: '/all-users',     label: 'All Users',       icon: 'lucide:users-2',        roles: ['product_owner'] },
   { path: '/revenue',       label: 'Revenue',         icon: 'lucide:indian-rupee',   roles: ['product_owner'] },
   { path: '/funnel',        label: 'Funnel',          icon: 'lucide:filter',         roles: ['product_owner'] },
+  { path: '/phone-requests',label: 'Phone Requests',  icon: 'lucide:phone',          roles: ['product_owner'] },
   { path: '/enquiries',     label: 'Leads',           icon: 'mdi:email-newsletter',  roles: ['product_owner'] },
   { path: '/superadmin',    label: 'Admin Panel',     icon: 'lucide:monitor-check',  roles: ['product_owner'] },
 ];
