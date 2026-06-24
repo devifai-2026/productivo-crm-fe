@@ -13,6 +13,7 @@ export default function Signup() {
   const [step, setStep] = useState('email'); // 'email' | 'otp'
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
+  const [accountExists, setAccountExists] = useState(false);
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [otpError, setOtpError] = useState('');
   const [sending, setSending] = useState(false);
@@ -34,7 +35,16 @@ export default function Signup() {
       setStep('otp');
       toast.success('OTP sent to your email');
     } catch (err) {
-      setEmailError(err.response?.data?.error || 'Failed to send OTP');
+      const data = err.response?.data;
+      if (data?.code === 'ACCOUNT_EXISTS') {
+        // Existing account — nudge to login instead of signup.
+        setAccountExists(true);
+        setEmailError('An account with this email already exists.');
+        toast.error('Account already exists — please log in.');
+      } else {
+        setAccountExists(false);
+        setEmailError(data?.error || 'Failed to send OTP. Please try again.');
+      }
     }
     setSending(false);
   };
@@ -108,14 +118,26 @@ export default function Signup() {
               icon="lucide:mail"
               placeholder="you@example.com"
               value={email}
-              onChange={(e) => { setEmail(e.target.value); setEmailError(''); }}
+              onChange={(e) => { setEmail(e.target.value); setEmailError(''); setAccountExists(false); }}
               error={emailError}
               autoFocus
               required
             />
-            <Button type="submit" fullWidth size="lg" loading={sending}>
-              Continue with Email
-            </Button>
+
+            {accountExists ? (
+              <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800">
+                <p className="text-sm text-blue-700 dark:text-blue-300 mb-2">
+                  This email is already registered. Log in to continue.
+                </p>
+                <Button type="button" fullWidth size="lg" onClick={() => navigate('/login')}>
+                  Go to Login
+                </Button>
+              </div>
+            ) : (
+              <Button type="submit" fullWidth size="lg" loading={sending}>
+                Continue with Email
+              </Button>
+            )}
           </form>
         )}
 
