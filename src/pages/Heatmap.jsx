@@ -32,23 +32,27 @@ export default function Heatmap({ onMenuClick }) {
     const el = overlayRef.current;
     if (!el) return;
     el.innerHTML = '';
-    heatRef.current = h337.create({ container: el, radius: 28, maxOpacity: 0.6, minOpacity: 0, blur: 0.85 });
+    // Larger radius + higher opacity so even a handful of clicks are clearly visible.
+    heatRef.current = h337.create({ container: el, radius: 45, maxOpacity: 0.75, minOpacity: 0.15, blur: 0.9 });
     const draw = () => {
-      const w = el.clientWidth;
-      const h = el.clientHeight;
+      const w = el.clientWidth || el.offsetWidth;
+      const h = el.clientHeight || el.offsetHeight;
       if (!w || !h) return;
       const pts = (data.points || []).map((p) => ({
         x: Math.round((p.x / 100) * w),
         y: Math.round((p.y / 100) * h),
         value: p.value,
       }));
-      const max = pts.reduce((m, p) => Math.max(m, p.value), 1);
+      const max = Math.max(2, pts.reduce((m, p) => Math.max(m, p.value), 1));
       heatRef.current.setData({ max, data: pts });
     };
+    // The iframe + overlay height settle a beat after mount — redraw a few times.
     draw();
+    const t1 = setTimeout(draw, 400);
+    const t2 = setTimeout(draw, 1200);
     const ro = new ResizeObserver(draw);
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => { clearTimeout(t1); clearTimeout(t2); ro.disconnect(); };
   }, [data]);
 
   // Frame width by device, to align % coords with how visitors actually saw the page.
@@ -87,8 +91,13 @@ export default function Heatmap({ onMenuClick }) {
             className="w-full block"
             style={{ height: '1400px', border: 'none' }}
           />
-          {/* Heatmap overlay — sits on top of the iframe, doesn't block it visually */}
-          <div ref={overlayRef} className="absolute inset-0 pointer-events-none" />
+          {/* Heatmap overlay — explicit height matching the iframe so the canvas
+              sizes correctly (inset-0 alone can collapse to 0 height). */}
+          <div
+            ref={overlayRef}
+            className="absolute top-0 left-0 w-full pointer-events-none"
+            style={{ height: '1400px' }}
+          />
         </div>
       </Card>
 
