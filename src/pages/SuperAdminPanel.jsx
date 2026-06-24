@@ -16,6 +16,7 @@ import {
   GrafanaShell, GrafanaPanel, GrafanaStat, GrafanaBar, GrafanaDonut, GrafanaMultiBar, LiveDot,
 } from '../components/grafana/GrafanaKit';
 import { NEON, SERIES_COLORS, grafanaTooltip } from '../components/grafana/grafanaTheme';
+import HeatmapTab from '../components/superadmin/HeatmapTab';
 
 function StatCard({ label, value, icon, color = 'blue', sub }) {
   const colors = {
@@ -276,6 +277,7 @@ export default function SuperAdminPanel({ onMenuClick }) {
     { id: 'logs', label: 'Activity Logs', icon: 'lucide:scroll-text' },
     { id: 'orgs', label: 'Client Usage', icon: 'lucide:building-2' },
     { id: 'enquiries', label: 'Enquiries', icon: 'mdi:email-newsletter' },
+    { id: 'heatmap', label: 'Heatmap', icon: 'lucide:flame' },
     { id: 'features', label: 'Feature Flags', icon: 'lucide:zap' },
   ];
 
@@ -1107,6 +1109,8 @@ export default function SuperAdminPanel({ onMenuClick }) {
               ))}
             </div>
           )}
+          {/* HEATMAP TAB */}
+          {activeTab === 'heatmap' && <HeatmapTab />}
           {/* FEATURE FLAGS TAB */}
           {activeTab === 'features' && (
             <div className="space-y-4">

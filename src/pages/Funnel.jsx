@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Icon } from '@iconify/react';
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, PieChart, Pie, Cell, Legend } from 'recharts';
+import { ResponsiveContainer, AreaChart, Area, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, PieChart, Pie, Cell, Legend } from 'recharts';
 import { superAdminAPI } from '../services/api';
 import { NEON, grafanaTooltip } from '../components/grafana/grafanaTheme';
 import Header from '../components/layout/Header';
@@ -15,14 +15,16 @@ export default function Funnel({ onMenuClick }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [days, setDays] = useState('30');
+  const [loc, setLoc] = useState('');        // applied location search
+  const [locInput, setLocInput] = useState(''); // input box value
 
   const load = useCallback(() => {
     setLoading(true);
-    superAdminAPI.getFunnel({ days })
+    superAdminAPI.getFunnel({ days, ...(loc ? { loc } : {}) })
       .then((r) => setData(r.data?.data || r.data))
       .catch(() => setData(null))
       .finally(() => setLoading(false));
-  }, [days]);
+  }, [days, loc]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -40,7 +42,22 @@ export default function Funnel({ onMenuClick }) {
     <div>
       <Header title="Acquisition Funnel" subtitle="Visits → signups → paid, by campaign" onMenuClick={onMenuClick} />
 
-      <div className="flex justify-end mb-5">
+      <div className="flex flex-wrap justify-end items-center gap-2 mb-5">
+        <form
+          onSubmit={(e) => { e.preventDefault(); setLoc(locInput.trim()); }}
+          className="flex items-center gap-2"
+        >
+          <input
+            value={locInput}
+            onChange={(e) => setLocInput(e.target.value)}
+            placeholder="Search city / region / ISP…"
+            className="px-3 py-2 text-sm rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 w-56"
+          />
+          <button type="submit" className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white">Search</button>
+          {loc && (
+            <button type="button" onClick={() => { setLoc(''); setLocInput(''); }} className="px-2 py-2 text-sm text-gray-500 hover:text-gray-700">Clear</button>
+          )}
+        </form>
         <Select value={days} onChange={(e) => setDays(e.target.value)}
           options={[{ value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' }, { value: '90', label: 'Last 90 days' }]} />
       </div>
@@ -124,6 +141,27 @@ export default function Funnel({ onMenuClick }) {
               </Card>
             ))}
           </div>
+
+          {/* By region (geo) */}
+          <Card className="mb-6">
+            <div className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">Top regions (by visits)</div>
+            {(!data.byGeo || data.byGeo.length === 0) ? (
+              <p className="text-sm text-gray-400 py-10 text-center">No location data yet.</p>
+            ) : (
+              <div style={{ width: '100%', height: Math.max(180, data.byGeo.length * 26) }}>
+                <ResponsiveContainer>
+                  <BarChart data={data.byGeo} layout="vertical" margin={{ left: 8, right: 16 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" horizontal={false} />
+                    <XAxis type="number" tick={{ fontSize: 10, fill: '#94a3b8' }} allowDecimals={false} />
+                    <YAxis type="category" dataKey="location" width={150} tick={{ fontSize: 11, fill: '#94a3b8' }} />
+                    <Tooltip {...grafanaTooltip} />
+                    <Bar dataKey="visits" name="Visits" fill={NEON.blue} radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="paid" name="Paid" fill={NEON.cyan} radius={[0, 4, 4, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </Card>
 
           {/* By campaign */}
           <Card padding={false}>
