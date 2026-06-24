@@ -91,10 +91,10 @@ const useAuthStore = create((set, get) => ({
   },
 
   // OTP-based signup: verifies OTP and logs the user in
-  signupVerifyOtp: async (email, otp) => {
+  signupVerifyOtp: async (email, otp, password) => {
     set({ isLoading: true, error: null });
     try {
-      const res = await authAPI.signupVerifyOtp({ email, otp });
+      const res = await authAPI.signupVerifyOtp({ email, otp, password });
       const { token, user, subscription } = res.data?.data || res.data;
       const plan = subscription?.plan || 'free';
       localStorage.setItem('token', token);

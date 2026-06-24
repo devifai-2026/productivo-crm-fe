@@ -16,6 +16,8 @@ export default function Signup() {
   const [accountExists, setAccountExists] = useState(false);
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [otpError, setOtpError] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [sending, setSending] = useState(false);
   const otpRefs = useRef([]);
 
@@ -82,14 +84,20 @@ export default function Signup() {
       setOtpError('Enter the 6-digit OTP from your email');
       return;
     }
-    const result = await signupVerifyOtp(email.toLowerCase().trim(), code);
+    if (password.length < 8) {
+      setOtpError('Password must be at least 8 characters');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setOtpError('Passwords do not match');
+      return;
+    }
+    const result = await signupVerifyOtp(email.toLowerCase().trim(), code, password);
     if (result.success) {
       toast.success('Welcome to Productivo!');
       navigate('/setup-org');
     } else {
       setOtpError(result.error || 'Invalid OTP');
-      setOtp(['', '', '', '', '', '']);
-      otpRefs.current[0]?.focus();
     }
   };
 
@@ -171,6 +179,28 @@ export default function Signup() {
               {otpError && (
                 <p className="text-sm text-red-600 dark:text-red-400 text-center mt-2">{otpError}</p>
               )}
+            </div>
+
+            {/* Set a password so the user can log in normally later */}
+            <div className="space-y-3">
+              <Input
+                label="Create Password"
+                type="password"
+                icon="lucide:lock"
+                placeholder="At least 8 characters"
+                value={password}
+                onChange={(e) => { setPassword(e.target.value); setOtpError(''); }}
+                required
+              />
+              <Input
+                label="Confirm Password"
+                type="password"
+                icon="lucide:lock"
+                placeholder="Re-enter your password"
+                value={confirmPassword}
+                onChange={(e) => { setConfirmPassword(e.target.value); setOtpError(''); }}
+                required
+              />
             </div>
 
             <Button type="submit" fullWidth size="lg" loading={isLoading}>
