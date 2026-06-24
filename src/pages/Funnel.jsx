@@ -4,6 +4,7 @@ import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianG
 import { superAdminAPI } from '../services/api';
 import { GrafanaShell, GrafanaPanel, GrafanaStat, GrafanaBar, GrafanaDonut } from '../components/grafana/GrafanaKit';
 import GeoMap from '../components/superadmin/GeoMap';
+import VisitorModal from '../components/superadmin/VisitorModal';
 import { NEON, grafanaTooltip } from '../components/grafana/grafanaTheme';
 import Header from '../components/layout/Header';
 import Select from '../components/ui/Select';
@@ -25,6 +26,7 @@ export default function Funnel({ onMenuClick }) {
   const [range, setRange] = useState('24h');
   const [loc, setLoc] = useState('');
   const [locInput, setLocInput] = useState('');
+  const [openVisitor, setOpenVisitor] = useState(null); // anonId for the drill-down modal
 
   const load = useCallback(() => {
     setLoading(true);
@@ -121,15 +123,16 @@ export default function Funnel({ onMenuClick }) {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead><tr className="text-left text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-800">
-                  <th className="px-3 py-2">Last seen</th><th className="px-3 py-2">Visits</th><th className="px-3 py-2">Location</th>
+                  <th className="px-3 py-2">Last seen</th><th className="px-3 py-2">Visits</th><th className="px-3 py-2">Time</th><th className="px-3 py-2">Location</th>
                   <th className="px-3 py-2">ISP</th><th className="px-3 py-2">Type</th><th className="px-3 py-2">Device</th>
                   <th className="px-3 py-2">Campaign</th><th className="px-3 py-2">Converted</th>
                 </tr></thead>
                 <tbody className="divide-y divide-slate-800/60">
                   {(data.recentVisits || []).map((v, i) => (
-                    <tr key={i} className="hover:bg-white/5">
+                    <tr key={i} className="hover:bg-white/5 cursor-pointer" onClick={() => v.anonId && setOpenVisitor(v.anonId)} title="View this visitor's session & heatmap">
                       <td className="px-3 py-2 text-slate-400 whitespace-nowrap">{v.at ? new Date(v.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</td>
                       <td className="px-3 py-2">{v.count > 1 ? <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300">×{v.count}</span> : <span className="text-slate-500">1</span>}</td>
+                      <td className="px-3 py-2 text-slate-400 whitespace-nowrap">{v.durationSec ? (v.durationSec < 60 ? `${v.durationSec}s` : `${Math.floor(v.durationSec / 60)}m ${v.durationSec % 60}s`) : '—'}</td>
                       <td className="px-3 py-2 text-slate-300">{v.location || '—'}</td>
                       <td className="px-3 py-2 text-slate-400 max-w-[150px] truncate" title={v.isp}>{v.isp || '—'}</td>
                       <td className="px-3 py-2">
@@ -149,6 +152,8 @@ export default function Funnel({ onMenuClick }) {
           </GrafanaPanel>
         </GrafanaShell>
       )}
+
+      {openVisitor && <VisitorModal anonId={openVisitor} onClose={() => setOpenVisitor(null)} />}
     </div>
   );
 }
