@@ -1,10 +1,14 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Icon } from '@iconify/react';
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, PieChart, Pie, Cell, Legend } from 'recharts';
 import { superAdminAPI } from '../services/api';
+import { NEON, grafanaTooltip } from '../components/grafana/grafanaTheme';
 import Header from '../components/layout/Header';
 import Card from '../components/ui/Card';
 import Select from '../components/ui/Select';
 import Spinner from '../components/ui/Spinner';
+
+const DONUT_COLORS = [NEON.blue, NEON.green, NEON.amber, NEON.cyan, NEON.red, NEON.violet];
 
 // Product-owner: acquisition funnel (visits → signups → paid) + ad attribution.
 export default function Funnel({ onMenuClick }) {
@@ -70,6 +74,57 @@ export default function Funnel({ onMenuClick }) {
             </div>
           </Card>
 
+          {/* Daily trend (Grafana-style area chart) */}
+          <Card className="mb-6">
+            <div className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">Daily visits & conversions</div>
+            <div style={{ width: '100%', height: 240 }}>
+              <ResponsiveContainer>
+                <AreaChart data={data.daily || []} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="gV" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={NEON.blue} stopOpacity={0.5} /><stop offset="100%" stopColor={NEON.blue} stopOpacity={0} /></linearGradient>
+                    <linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={NEON.violet} stopOpacity={0.5} /><stop offset="100%" stopColor={NEON.violet} stopOpacity={0} /></linearGradient>
+                    <linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={NEON.cyan} stopOpacity={0.5} /><stop offset="100%" stopColor={NEON.cyan} stopOpacity={0} /></linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
+                  <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#94a3b8' }} tickFormatter={(d) => (d || '').slice(5)} />
+                  <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} allowDecimals={false} width={32} />
+                  <Tooltip {...grafanaTooltip} />
+                  <Area type="monotone" dataKey="visits" name="Visits" stroke={NEON.blue} fill="url(#gV)" strokeWidth={2} />
+                  <Area type="monotone" dataKey="signups" name="Signups" stroke={NEON.violet} fill="url(#gS)" strokeWidth={2} />
+                  <Area type="monotone" dataKey="paid" name="Paid" stroke={NEON.cyan} fill="url(#gP)" strokeWidth={2} />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+
+          {/* Device + OS donuts */}
+          <div className="grid md:grid-cols-2 gap-6 mb-6">
+            {[
+              { title: 'By device', rows: data.byDevice },
+              { title: 'By OS', rows: data.byOs },
+            ].map((chart) => (
+              <Card key={chart.title}>
+                <div className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-2">{chart.title}</div>
+                {(!chart.rows || chart.rows.length === 0) ? (
+                  <p className="text-sm text-gray-400 py-10 text-center">No data yet.</p>
+                ) : (
+                  <div style={{ width: '100%', height: 220 }}>
+                    <ResponsiveContainer>
+                      <PieChart>
+                        <Pie data={chart.rows} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={2}>
+                          {chart.rows.map((_, i) => <Cell key={i} fill={DONUT_COLORS[i % DONUT_COLORS.length]} />)}
+                        </Pie>
+                        <Tooltip {...grafanaTooltip} />
+                        <Legend wrapperStyle={{ fontSize: 11 }} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </Card>
+            ))}
+          </div>
+
           {/* By campaign */}
           <Card padding={false}>
             <div className="px-5 py-3 border-b border-gray-100 dark:border-gray-800 font-semibold text-gray-900 dark:text-gray-100">By campaign (ad attribution)</div>
@@ -117,6 +172,7 @@ export default function Funnel({ onMenuClick }) {
                     <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">Location</th>
                     <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">ISP</th>
                     <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">Type</th>
+                    <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">Device</th>
                     <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">Campaign</th>
                     <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">Converted</th>
                   </tr></thead>
@@ -136,6 +192,7 @@ export default function Funnel({ onMenuClick }) {
                                 ? <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400">Mobile</span>
                                 : <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400">Broadband</span>}
                         </td>
+                        <td className="px-5 py-3 text-sm text-gray-600 dark:text-gray-400 capitalize whitespace-nowrap">{[v.device, v.os].filter(Boolean).join(' · ') || '—'}</td>
                         <td className="px-5 py-3 text-sm text-gray-900 dark:text-gray-100">{v.campaign}<span className="text-gray-400"> · {v.source || '—'}</span></td>
                         <td className="px-5 py-3 text-sm">
                           {v.converted
