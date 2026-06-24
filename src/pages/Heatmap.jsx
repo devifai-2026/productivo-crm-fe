@@ -1,12 +1,53 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import h337 from 'heatmap.js';
 import { superAdminAPI } from '../services/api';
 import Header from '../components/layout/Header';
 import Card from '../components/ui/Card';
 import Select from '../components/ui/Select';
-import Spinner from '../components/ui/Spinner';
 
 const LANDING_URL = 'https://productivo.in/';
+const FRAME_H = 1400;
+
+// Draw a click-density heatmap directly on a canvas (no heatmap.js — that
+// library mutates read-only ImageData and breaks in modern browsers).
+// Each point is a soft radial blob; overlapping blobs build intensity, then a
+// blue→red color ramp is applied per pixel.
+function drawHeatmap(canvas, points, radius = 45) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  if (!points.length) return;
+
+  const maxVal = Math.max(2, ...points.map((p) => p.value));
+
+  // 1) Paint greyscale alpha blobs — intensity accumulates where clicks overlap.
+  for (const p of points) {
+    const intensity = 0.25 + 0.75 * (p.value / maxVal);
+    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
+    g.addColorStop(0, `rgba(0,0,0,${intensity})`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 2) Recolor by accumulated alpha (blue → cyan → green → yellow → red).
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data; // mutable copy — safe (unlike heatmap.js)
+  for (let i = 0; i < d.length; i += 4) {
+    const a = d[i + 3];
+    if (a === 0) continue;
+    const t = a / 255; // 0..1
+    let r, gr, b;
+    if (t < 0.25) { r = 0; gr = Math.round(t / 0.25 * 255); b = 255; }
+    else if (t < 0.5) { r = 0; gr = 255; b = Math.round(255 - (t - 0.25) / 0.25 * 255); }
+    else if (t < 0.75) { r = Math.round((t - 0.5) / 0.25 * 255); gr = 255; b = 0; }
+    else { r = 255; gr = Math.round(255 - (t - 0.75) / 0.25 * 255); b = 0; }
+    d[i] = r; d[i + 1] = gr; d[i + 2] = b;
+    d[i + 3] = Math.min(200, a + 40); // a touch more opaque so sparse dots show
+  }
+  ctx.putImageData(img, 0, 0);
+}
 
 // Product-owner: first-party click heatmap over a live iframe of the landing page.
 export default function Heatmap({ onMenuClick }) {
@@ -14,8 +55,8 @@ export default function Heatmap({ onMenuClick }) {
   const [days, setDays] = useState('30');
   const [data, setData] = useState({ points: [], total: 0 });
   const [loading, setLoading] = useState(true);
-  const overlayRef = useRef(null);
-  const heatRef = useRef(null);
+  const wrapRef = useRef(null);
+  const canvasRef = useRef(null);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -27,35 +68,29 @@ export default function Heatmap({ onMenuClick }) {
 
   useEffect(() => { load(); }, [load]);
 
-  // Render the heatmap whenever data or container size changes.
+  // (Re)draw whenever data or size changes.
   useEffect(() => {
-    const el = overlayRef.current;
-    if (!el) return;
-    el.innerHTML = '';
-    // Larger radius + higher opacity so even a handful of clicks are clearly visible.
-    heatRef.current = h337.create({ container: el, radius: 45, maxOpacity: 0.75, minOpacity: 0.15, blur: 0.9 });
-    const draw = () => {
-      const w = el.clientWidth || el.offsetWidth;
-      const h = el.clientHeight || el.offsetHeight;
-      if (!w || !h) return;
+    const wrap = wrapRef.current, canvas = canvasRef.current;
+    if (!wrap || !canvas) return;
+    const render = () => {
+      const w = wrap.clientWidth;
+      if (!w) return;
+      canvas.width = w;
+      canvas.height = FRAME_H;
       const pts = (data.points || []).map((p) => ({
         x: Math.round((p.x / 100) * w),
-        y: Math.round((p.y / 100) * h),
+        y: Math.round((p.y / 100) * FRAME_H),
         value: p.value,
       }));
-      const max = Math.max(2, pts.reduce((m, p) => Math.max(m, p.value), 1));
-      heatRef.current.setData({ max, data: pts });
+      drawHeatmap(canvas, pts);
     };
-    // The iframe + overlay height settle a beat after mount — redraw a few times.
-    draw();
-    const t1 = setTimeout(draw, 400);
-    const t2 = setTimeout(draw, 1200);
-    const ro = new ResizeObserver(draw);
-    ro.observe(el);
-    return () => { clearTimeout(t1); clearTimeout(t2); ro.disconnect(); };
+    render();
+    const t = setTimeout(render, 500);
+    const ro = new ResizeObserver(render);
+    ro.observe(wrap);
+    return () => { clearTimeout(t); ro.disconnect(); };
   }, [data]);
 
-  // Frame width by device, to align % coords with how visitors actually saw the page.
   const frameWidth = device === 'mobile' ? 390 : device === 'tablet' ? 768 : '100%';
 
   return (
@@ -84,25 +119,24 @@ export default function Heatmap({ onMenuClick }) {
             No clicks captured yet for {device}. Data starts collecting once the updated landing page is live and visitors click.
           </div>
         )}
-        <div className="relative mx-auto" style={{ width: frameWidth, maxWidth: '100%' }}>
+        <div ref={wrapRef} className="relative mx-auto" style={{ width: frameWidth, maxWidth: '100%' }}>
           <iframe
             title="Landing page"
             src={LANDING_URL}
             className="w-full block"
-            style={{ height: '1400px', border: 'none' }}
+            style={{ height: `${FRAME_H}px`, border: 'none' }}
           />
-          {/* Heatmap overlay — explicit height matching the iframe so the canvas
-              sizes correctly (inset-0 alone can collapse to 0 height). */}
-          <div
-            ref={overlayRef}
+          {/* Self-drawn heatmap canvas over the iframe */}
+          <canvas
+            ref={canvasRef}
             className="absolute top-0 left-0 w-full pointer-events-none"
-            style={{ height: '1400px' }}
+            style={{ height: `${FRAME_H}px`, mixBlendMode: 'multiply' }}
           />
         </div>
       </Card>
 
       <p className="text-xs text-gray-400 mt-3">
-        Click coordinates are normalised to viewport width and bucketed by device, so the overlay aligns with how visitors saw the page.
+        Click coordinates are normalised to viewport width and bucketed by device. The overlay is directional — it shows where clicks cluster, not pixel-exact positions.
       </p>
     </div>
   );
