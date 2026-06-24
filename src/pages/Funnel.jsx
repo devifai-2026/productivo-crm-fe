@@ -102,6 +102,43 @@ export default function Funnel({ onMenuClick }) {
               </div>
             )}
           </Card>
+
+          {/* Recent visits — IP, location, timestamp */}
+          <Card padding={false} className="mt-6">
+            <div className="px-5 py-3 border-b border-gray-100 dark:border-gray-800 font-semibold text-gray-900 dark:text-gray-100">Recent visits</div>
+            {(!data.recentVisits || data.recentVisits.length === 0) ? (
+              <div className="px-5 py-8 text-center text-sm text-gray-400">No visits tracked yet in this period.</div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead><tr className="border-b border-gray-100 dark:border-gray-800">
+                    <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">Time</th>
+                    <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">IP</th>
+                    <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">Location</th>
+                    <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">Campaign</th>
+                    <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">Source</th>
+                    <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">Converted</th>
+                  </tr></thead>
+                  <tbody className="divide-y divide-gray-50 dark:divide-gray-800">
+                    {data.recentVisits.map((v, i) => (
+                      <tr key={i} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                        <td className="px-5 py-3 text-sm text-gray-500 whitespace-nowrap">{v.at ? new Date(v.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</td>
+                        <td className="px-5 py-3 text-sm font-mono text-gray-600 dark:text-gray-400">{v.ip || '—'}</td>
+                        <td className="px-5 py-3 text-sm text-gray-600 dark:text-gray-400">{v.location || '—'}</td>
+                        <td className="px-5 py-3 text-sm text-gray-900 dark:text-gray-100">{v.campaign}</td>
+                        <td className="px-5 py-3 text-sm text-gray-500">{v.source || '—'}</td>
+                        <td className="px-5 py-3 text-sm">
+                          {v.converted
+                            ? <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${v.converted === 'paid' ? 'bg-cyan-50 text-cyan-700 dark:bg-cyan-900/20 dark:text-cyan-400' : 'bg-violet-50 text-violet-700 dark:bg-violet-900/20 dark:text-violet-400'}`}>{v.converted}</span>
+                            : <span className="text-gray-400">—</span>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
         </>
       )}
     </div>
