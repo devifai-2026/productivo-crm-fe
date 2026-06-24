@@ -3,6 +3,7 @@ import { Icon } from '@iconify/react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { superAdminAPI } from '../services/api';
 import { GrafanaShell, GrafanaPanel, GrafanaStat, GrafanaBar, GrafanaDonut } from '../components/grafana/GrafanaKit';
+import GeoMap from '../components/superadmin/GeoMap';
 import { NEON, grafanaTooltip } from '../components/grafana/grafanaTheme';
 import Header from '../components/layout/Header';
 import Select from '../components/ui/Select';
@@ -103,15 +104,16 @@ export default function Funnel({ onMenuClick }) {
             </GrafanaPanel>
           </div>
 
-          {/* Campaign + Geo bars */}
-          <div className="grid lg:grid-cols-2 gap-4 mb-4">
-            <GrafanaPanel title="By campaign (ad attribution)" icon="lucide:megaphone" accent="green">
-              <GrafanaBar data={(data.byCampaign || []).map((c) => ({ name: c.campaign, value: c.visits }))} dataKey="value" />
-            </GrafanaPanel>
-            <GrafanaPanel title="Top regions (geo)" icon="lucide:map-pin" accent="amber">
-              <GrafanaBar data={(data.byGeo || []).map((g) => ({ name: g.location, value: g.visits }))} dataKey="value" />
-            </GrafanaPanel>
-          </div>
+          {/* Campaign bar */}
+          <GrafanaPanel title="By campaign (ad attribution)" icon="lucide:megaphone" accent="green" className="mb-4">
+            <GrafanaBar data={(data.byCampaign || []).map((c) => ({ name: c.campaign, value: c.visits }))} dataKey="value" />
+          </GrafanaPanel>
+
+          {/* Visitor map */}
+          <GrafanaPanel title="Visitor map" icon="lucide:map-pin" accent="amber" className="mb-4"
+            right={<span className="text-[10px] font-mono text-slate-500">{(data.byGeo || []).filter((g) => g.lat != null).length} located</span>}>
+            <GeoMap points={data.byGeo || []} />
+          </GrafanaPanel>
 
           {/* Recent visits — grouped by visitor with a count */}
           <GrafanaPanel title="Recent visitors" icon="lucide:users" accent="cyan" dense
