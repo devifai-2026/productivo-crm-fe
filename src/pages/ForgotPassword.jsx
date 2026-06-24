@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { authAPI } from '../services/api';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
+import BoltP from '../components/ui/BoltP';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_CHECKS = [
@@ -275,9 +276,7 @@ export default function ForgotPassword() {
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-blue-600 dark:bg-blue-500 flex items-center justify-center mx-auto mb-5 shadow-lg shadow-blue-500/25">
-            <Icon icon="lucide:zap" className="w-7 h-7 text-white" />
-          </div>
+          <BoltP className="w-14 h-14 mx-auto mb-5 drop-shadow-[0_0_16px_rgba(129,140,248,0.45)]" />
           <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50 tracking-tight">Forgot password?</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1.5">We'll send a 4-digit OTP to your email</p>
         </div>

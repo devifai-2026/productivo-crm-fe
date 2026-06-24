@@ -6,6 +6,7 @@ import useThemeStore from '../../store/themeStore';
 import useWhatsappAddonStore from '../../store/whatsappAddonStore';
 import useConversationStore from '../../store/conversationStore';
 import { authAPI } from '../../services/api';
+import BoltP from '../ui/BoltP';
 import { API_BASE_URL } from '../../config/env';
 import Avatar from '../ui/Avatar';
 
@@ -107,9 +108,7 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose
     <div className="flex flex-col h-full">
       {/* Logo */}
       <div className="flex items-center gap-3 px-4 py-5 border-b border-gray-100 dark:border-gray-800">
-        <div className="w-9 h-9 rounded-xl bg-blue-600 dark:bg-blue-500 flex items-center justify-center shrink-0">
-          <Icon icon="lucide:zap" className="w-5 h-5 text-white" />
-        </div>
+        <BoltP className="w-9 h-9 shrink-0 drop-shadow-[0_0_12px_rgba(129,140,248,0.45)]" />
         {!collapsed && (
           <span className="text-lg font-semibold text-gray-900 dark:text-gray-50 tracking-tight">
             Productivo
