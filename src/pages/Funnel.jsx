@@ -115,8 +115,9 @@ export default function Funnel({ onMenuClick }) {
                     <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">Time</th>
                     <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">IP</th>
                     <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">Location</th>
+                    <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">ISP</th>
+                    <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">Type</th>
                     <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">Campaign</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">Source</th>
                     <th className="text-left text-xs font-medium text-gray-500 uppercase px-5 py-3">Converted</th>
                   </tr></thead>
                   <tbody className="divide-y divide-gray-50 dark:divide-gray-800">
@@ -125,8 +126,17 @@ export default function Funnel({ onMenuClick }) {
                         <td className="px-5 py-3 text-sm text-gray-500 whitespace-nowrap">{v.at ? new Date(v.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</td>
                         <td className="px-5 py-3 text-sm font-mono text-gray-600 dark:text-gray-400">{v.ip || '—'}</td>
                         <td className="px-5 py-3 text-sm text-gray-600 dark:text-gray-400">{v.location || '—'}</td>
-                        <td className="px-5 py-3 text-sm text-gray-900 dark:text-gray-100">{v.campaign}</td>
-                        <td className="px-5 py-3 text-sm text-gray-500">{v.source || '—'}</td>
+                        <td className="px-5 py-3 text-sm text-gray-500 max-w-[160px] truncate" title={v.isp}>{v.isp || '—'}</td>
+                        <td className="px-5 py-3 text-sm">
+                          {v.isHosting
+                            ? <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400">Datacenter</span>
+                            : v.isProxy
+                              ? <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400">Proxy</span>
+                              : v.isMobile
+                                ? <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400">Mobile</span>
+                                : <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400">Broadband</span>}
+                        </td>
+                        <td className="px-5 py-3 text-sm text-gray-900 dark:text-gray-100">{v.campaign}<span className="text-gray-400"> · {v.source || '—'}</span></td>
                         <td className="px-5 py-3 text-sm">
                           {v.converted
                             ? <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${v.converted === 'paid' ? 'bg-cyan-50 text-cyan-700 dark:bg-cyan-900/20 dark:text-cyan-400' : 'bg-violet-50 text-violet-700 dark:bg-violet-900/20 dark:text-violet-400'}`}>{v.converted}</span>
