@@ -847,6 +847,7 @@ export default function SuperAdminPanel({ onMenuClick }) {
                           <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-5 py-3">Name</th>
                           <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-5 py-3">Contact</th>
                           <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-5 py-3">Source</th>
+                          <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-5 py-3">Location</th>
                           <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-5 py-3">Message</th>
                           <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-5 py-3">Status</th>
                           <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-5 py-3">Received</th>
@@ -855,7 +856,7 @@ export default function SuperAdminPanel({ onMenuClick }) {
                       <tbody className="divide-y divide-gray-50 dark:divide-gray-800">
                         {(overview.enquiries?.recent || []).length === 0 ? (
                           <tr>
-                            <td colSpan={6} className="px-5 py-10 text-center text-sm text-gray-400">No enquiries yet</td>
+                            <td colSpan={7} className="px-5 py-10 text-center text-sm text-gray-400">No enquiries yet</td>
                           </tr>
                         ) : (overview.enquiries?.recent || []).map((enq) => (
                           <tr key={enq._id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
@@ -889,6 +890,16 @@ export default function SuperAdminPanel({ onMenuClick }) {
                               )}
                             </td>
                             <td className="px-5 py-3.5">
+                              {enq.city || enq.country ? (
+                                <>
+                                  <p className="text-sm text-gray-600 dark:text-gray-400">{[enq.city, enq.region].filter(Boolean).join(', ') || enq.country}</p>
+                                  {enq.isp && <p className="text-xs text-gray-400 truncate max-w-[150px]" title={enq.isp}>{enq.isp}</p>}
+                                </>
+                              ) : (
+                                <span className="text-xs text-gray-400">—</span>
+                              )}
+                            </td>
+                            <td className="px-5 py-3.5">
                               <span className="text-sm text-gray-600 dark:text-gray-400 truncate block max-w-[200px]">
                                 {enq.description?.length > 60 ? enq.description.slice(0, 60) + '…' : enq.description}
                               </span>
@@ -902,7 +913,12 @@ export default function SuperAdminPanel({ onMenuClick }) {
                               </span>
                             </td>
                             <td className="px-5 py-3.5 text-sm text-gray-500 whitespace-nowrap">
-                              {enq.createdAt ? new Date(enq.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
+                              {enq.createdAt ? (
+                                <>
+                                  <p>{new Date(enq.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                                  <p className="text-xs text-gray-400">{new Date(enq.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}</p>
+                                </>
+                              ) : '—'}
                             </td>
                           </tr>
                         ))}

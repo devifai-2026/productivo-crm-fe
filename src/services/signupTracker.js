@@ -7,6 +7,14 @@ const TRACK_BASE = API_BASE_URL.replace(/\/api\/v1\/?$/, '/api/v1');
 
 function anonId() {
   try {
+    // If the landing page passed its anonId across (?aid=...), adopt it so the
+    // signup funnel stitches this session to the same visitor from productivo.in.
+    // localStorage is per-origin, so without this the CRM would mint a new id.
+    const aid = new URLSearchParams(window.location.search).get('aid');
+    if (aid && /^[\w-]{1,64}$/.test(aid)) {
+      localStorage.setItem('pv_anon', aid);
+      return aid;
+    }
     let id = localStorage.getItem('pv_anon');
     if (!id) {
       id = 'c_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
