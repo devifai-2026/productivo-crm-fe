@@ -9,7 +9,7 @@ const LANDING_URL = 'https://productivo.in/';
 // so the canvas overlay maps 1:1 to the page content (otherwise the heatmap
 // drifts when the iframe scrolls internally). The whole block scrolls together
 // in the dashboard. Adjust if the landing page grows taller.
-const FRAME_H = 6000;
+const FRAME_H = 1400;
 
 // Draw a click-density heatmap directly on a canvas (no heatmap.js — that
 // library mutates read-only ImageData and breaks in modern browsers).

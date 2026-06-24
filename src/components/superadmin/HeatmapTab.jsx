@@ -5,7 +5,9 @@ import { NEON, grafanaTooltip } from '../grafana/grafanaTheme';
 import Select from '../ui/Select';
 
 const LANDING_URL = 'https://productivo.in/';
-const FRAME_H = 6000; // tall enough to show the whole page (no inner iframe scroll → canvas aligns 1:1)
+// Iframe/overlay height. Kept modest so the panel shows the page at a sensible
+// size — top-of-page clicks (nav, hero CTAs, where most clicks land) align well.
+const FRAME_H = 1400;
 const DONUT = [NEON.blue, NEON.green, NEON.amber, NEON.cyan, NEON.red, NEON.violet];
 
 // Self-drawn canvas heatmap (no heatmap.js — it breaks on modern ImageData).
