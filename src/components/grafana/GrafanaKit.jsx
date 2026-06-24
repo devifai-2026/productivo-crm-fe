@@ -107,20 +107,25 @@ export function GrafanaBar({ data, dataKey, nameKey = 'name', height = 300, unit
 // Donut for proportional breakdowns (document counts, status mix, …).
 export function GrafanaDonut({ data, height = 260 }) {
   const total = data.reduce((s, d) => s + (d.value || 0), 0);
+  const LEGEND_H = 34; // reserve space for the bottom legend
   return (
     <div className="relative" style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
-          <Pie data={data} dataKey="value" nameKey="name" innerRadius="58%" outerRadius="85%" paddingAngle={2} stroke="none" isAnimationActive={false}>
+          {/* cy fixed so the ring is vertically centred in the area ABOVE the legend */}
+          <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy={(height - LEGEND_H) / 2}
+            innerRadius="60%" outerRadius="88%" paddingAngle={1.5} stroke="none" isAnimationActive={false} minAngle={3}>
             {data.map((d, i) => <Cell key={i} fill={d.color || SERIES_COLORS[i % SERIES_COLORS.length]} />)}
           </Pie>
           <Tooltip contentStyle={grafanaTooltip} formatter={(v, n) => [`${Number(v).toLocaleString()}`, n]} />
-          <Legend wrapperStyle={{ fontSize: 10, fontFamily: 'monospace' }} iconType="circle" />
+          <Legend verticalAlign="bottom" height={LEGEND_H} wrapperStyle={{ fontSize: 11, fontFamily: 'monospace' }} iconType="circle" />
         </PieChart>
       </ResponsiveContainer>
-      <div className="absolute inset-0 top-[-2rem] flex flex-col items-center justify-center pointer-events-none">
-        <span className="text-2xl font-bold font-mono text-slate-100 tabular-nums">{total.toLocaleString()}</span>
-        <span className="text-[10px] text-slate-500 font-mono uppercase tracking-wider">total</span>
+      {/* Centre label pinned to the ring's centre (matches cy above) */}
+      <div className="absolute left-0 right-0 flex flex-col items-center justify-center pointer-events-none"
+        style={{ top: 0, height: height - LEGEND_H }}>
+        <span className="text-2xl font-bold font-mono text-slate-100 tabular-nums leading-none">{total.toLocaleString()}</span>
+        <span className="text-[10px] text-slate-500 font-mono uppercase tracking-wider mt-1">total</span>
       </div>
     </div>
   );
