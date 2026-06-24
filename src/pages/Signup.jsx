@@ -1,8 +1,9 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import useAuthStore from '../store/authStore';
 import { authAPI } from '../services/api';
+import { trackSignupView, trackSignupStep } from '../services/signupTracker';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
 import BoltP from '../components/ui/BoltP';
@@ -24,6 +25,9 @@ export default function Signup() {
   const { signupVerifyOtp, isLoading } = useAuthStore();
   const navigate = useNavigate();
 
+  // Fire a visit ping + page_view step when the signup page loads.
+  useEffect(() => { trackSignupView(); }, []);
+
   const handleRequestOtp = async (e) => {
     e.preventDefault();
     setEmailError('');
@@ -32,8 +36,10 @@ export default function Signup() {
       return;
     }
     setSending(true);
+    trackSignupStep('email_submit', { email: email.toLowerCase().trim() });
     try {
       await authAPI.signupRequestOtp({ email: email.toLowerCase().trim() });
+      trackSignupStep('otp_requested', { email: email.toLowerCase().trim() });
       setStep('otp');
       toast.success('OTP sent to your email');
     } catch (err) {
@@ -94,9 +100,12 @@ export default function Signup() {
     }
     const result = await signupVerifyOtp(email.toLowerCase().trim(), code, password);
     if (result.success) {
+      trackSignupStep('otp_verified', { email: email.toLowerCase().trim() });
+      trackSignupStep('completed', { email: email.toLowerCase().trim() });
       toast.success('Welcome to Productivo!');
       navigate('/setup-org');
     } else {
+      trackSignupStep('error', { detail: result.error || 'verify failed' });
       setOtpError(result.error || 'Invalid OTP');
     }
   };

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import useAuthStore from '../../store/authStore';
 import useThemeStore from '../../store/themeStore';
@@ -11,7 +11,7 @@ import { API_BASE_URL } from '../../config/env';
 import Avatar from '../ui/Avatar';
 
 // Routes accessible on free plan (superadmin)
-const FREE_PLAN_ROUTES = new Set(['/', '/tasks', '/projects', '/clients', '/invoices', '/settings', '/premium', '/plan', '/organizations', '/users', '/all-users', '/revenue', '/funnel', '/heatmap', '/phone-requests', '/usage', '/attendance', '/timesheet', '/org-tree']);
+const FREE_PLAN_ROUTES = new Set(['/', '/tasks', '/projects', '/clients', '/invoices', '/settings', '/premium', '/plan', '/organizations', '/users', '/all-users', '/revenue', '/funnel', '/heatmap', '/signup-analytics', '/superadmin', '/phone-requests', '/usage', '/attendance', '/timesheet', '/org-tree']);
 
 const allNavItems = [
   // Shared
@@ -34,11 +34,15 @@ const allNavItems = [
   { path: '/users',         label: 'Accounts',        icon: 'lucide:shield-check',   roles: ['product_owner'] },
   { path: '/all-users',     label: 'All Users',       icon: 'lucide:users-2',        roles: ['product_owner'] },
   { path: '/revenue',       label: 'Revenue',         icon: 'lucide:indian-rupee',   roles: ['product_owner'] },
-  { path: '/funnel',        label: 'Funnel',          icon: 'lucide:filter',         roles: ['product_owner'] },
-  { path: '/heatmap',       label: 'Heatmap',         icon: 'lucide:flame',          roles: ['product_owner'] },
+  // Analytics — expandable group
+  { label: 'Analytics',     icon: 'lucide:line-chart', roles: ['product_owner'], children: [
+    { path: '/funnel',           label: 'Funnel',       icon: 'lucide:filter' },
+    { path: '/heatmap',          label: 'Heatmap',      icon: 'lucide:flame' },
+    { path: '/signup-analytics', label: 'Signup',       icon: 'lucide:user-plus' },
+    { path: '/superadmin',       label: 'Admin Panel',  icon: 'lucide:monitor-check' },
+  ] },
   { path: '/phone-requests',label: 'Phone Requests',  icon: 'lucide:phone',          roles: ['product_owner'] },
   { path: '/enquiries',     label: 'Leads',           icon: 'mdi:email-newsletter',  roles: ['product_owner'] },
-  { path: '/superadmin',    label: 'Admin Panel',     icon: 'lucide:monitor-check',  roles: ['product_owner'] },
 ];
 
 const bottomItems = [
@@ -73,6 +77,10 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose
   // Google re-auth control — only for the workspace owner account.
   const isGoogleAdmin = user?.email === 'dsubhojit062@gmail.com';
   const [googleConnected, setGoogleConnected] = useState(null); // null=unknown, true/false
+  const location = useLocation();
+  // Expandable nav groups (e.g. Analytics). Open by default if on a child route.
+  const [openGroups, setOpenGroups] = useState({});
+  const toggleGroup = (label) => setOpenGroups((g) => ({ ...g, [label]: !g[label] }));
   useEffect(() => {
     if (!isGoogleAdmin) return;
     let alive = true;
@@ -150,6 +158,44 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose
       {/* Navigation */}
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
         {navItems.map((item) => {
+          // Expandable group (e.g. Analytics) — renders a toggle + nested children.
+          if (item.children) {
+            const childActive = item.children.some((c) => location.pathname === c.path);
+            const open = openGroups[item.label] ?? childActive;
+            if (collapsed) {
+              // Collapsed rail: show children as individual icons (no dropdown room).
+              return item.children.map((c) => (
+                <NavLink key={c.path} to={c.path} onClick={onMobileClose} title={c.label}
+                  className={({ isActive }) => `flex items-center justify-center px-2 py-2.5 rounded-xl transition-all
+                    ${isActive ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400' : 'text-gray-500 hover:bg-gray-50 dark:text-gray-500 dark:hover:bg-gray-800/50'}`}>
+                  <Icon icon={c.icon} className="w-5 h-5" />
+                </NavLink>
+              ));
+            }
+            return (
+              <div key={item.label}>
+                <button type="button" onClick={() => toggleGroup(item.label)}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all
+                    ${childActive ? 'text-blue-700 dark:text-blue-400' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-gray-200'}`}>
+                  <Icon icon={item.icon} className="w-5 h-5 shrink-0" />
+                  <span className="flex-1 text-left">{item.label}</span>
+                  <Icon icon={open ? 'lucide:chevron-down' : 'lucide:chevron-right'} className="w-4 h-4 shrink-0 opacity-60" />
+                </button>
+                {open && (
+                  <div className="mt-1 ml-3 pl-3 border-l border-gray-200 dark:border-gray-800 space-y-1">
+                    {item.children.map((c) => (
+                      <NavLink key={c.path} to={c.path} onClick={onMobileClose}
+                        className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all
+                          ${isActive ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 font-medium' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-gray-200'}`}>
+                        <Icon icon={c.icon} className="w-4 h-4 shrink-0" />
+                        <span>{c.label}</span>
+                      </NavLink>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          }
           const isWaItem = item.path === '/conversations';
           const isWaLocked = isWaItem && userRole !== 'product_owner' && !waActive;
           const isPremiumItem = item.path === '/premium' && isSuperadmin;

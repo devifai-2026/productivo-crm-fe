@@ -40,6 +40,7 @@ import Revenue from './pages/Revenue';
 import Funnel from './pages/Funnel';
 import PhoneRequests from './pages/PhoneRequests';
 import Heatmap from './pages/Heatmap';
+import SignupFunnel from './pages/SignupFunnel';
 import UserDetail from './pages/UserDetail';
 import Conversations from './pages/Conversations';
 import SuperAdminPanel from './pages/SuperAdminPanel';
@@ -170,6 +171,7 @@ function AppRoutes() {
                   <Route path="/funnel" element={<Funnel onMenuClick={onMenuClick} />} />
                   <Route path="/phone-requests" element={<PhoneRequests onMenuClick={onMenuClick} />} />
                   <Route path="/heatmap" element={<Heatmap onMenuClick={onMenuClick} />} />
+                  <Route path="/signup-analytics" element={<SignupFunnel onMenuClick={onMenuClick} />} />
                   <Route path="/users/:id" element={<UserDetail onMenuClick={onMenuClick} />} />
 
                   <Route path="/conversations" element={<PlanRoute><Conversations onMenuClick={onMenuClick} /></PlanRoute>} />

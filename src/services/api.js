@@ -188,6 +188,7 @@ export const superAdminAPI = {
   getFunnel: (params) => api.get('/superadmin/funnel', { params }),
   getPhoneRequests: (params) => api.get('/superadmin/phone-requests', { params }),
   getHeatmap: (params) => api.get('/superadmin/heatmap', { params }),
+  getSignupFunnel: (params) => api.get('/superadmin/signup-funnel', { params }),
   getOverview: () => api.get('/superadmin/overview'),
   getLogs: (params) => api.get('/superadmin/logs', { params }),
   getPayments: (params) => api.get('/superadmin/payments', { params }),
