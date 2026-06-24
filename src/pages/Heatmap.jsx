@@ -5,13 +5,17 @@ import Card from '../components/ui/Card';
 import Select from '../components/ui/Select';
 
 const LANDING_URL = 'https://productivo.in/';
-const FRAME_H = 1400;
+// Tall enough to render the entire landing page with NO inner iframe scrollbar,
+// so the canvas overlay maps 1:1 to the page content (otherwise the heatmap
+// drifts when the iframe scrolls internally). The whole block scrolls together
+// in the dashboard. Adjust if the landing page grows taller.
+const FRAME_H = 6000;
 
 // Draw a click-density heatmap directly on a canvas (no heatmap.js — that
 // library mutates read-only ImageData and breaks in modern browsers).
 // Each point is a soft radial blob; overlapping blobs build intensity, then a
 // blue→red color ramp is applied per pixel.
-function drawHeatmap(canvas, points, radius = 45) {
+function drawHeatmap(canvas, points, radius = 70) {
   const ctx = canvas.getContext('2d');
   const w = canvas.width, h = canvas.height;
   ctx.clearRect(0, 0, w, h);
@@ -130,7 +134,7 @@ export default function Heatmap({ onMenuClick }) {
           <canvas
             ref={canvasRef}
             className="absolute top-0 left-0 w-full pointer-events-none"
-            style={{ height: `${FRAME_H}px`, mixBlendMode: 'multiply' }}
+            style={{ height: `${FRAME_H}px`, opacity: 0.7 }}
           />
         </div>
       </Card>

@@ -32,12 +32,15 @@ function drawHeatmap(canvas, points, radius = 70) {
     if (a === 0) continue;
     const t = a / 255;
     let r, gr, b;
+    // blue → cyan → green → yellow → red ramp
     if (t < 0.25) { r = 0; gr = Math.round(t / 0.25 * 255); b = 255; }
     else if (t < 0.5) { r = 0; gr = 255; b = Math.round(255 - (t - 0.25) / 0.25 * 255); }
     else if (t < 0.75) { r = Math.round((t - 0.5) / 0.25 * 255); gr = 255; b = 0; }
     else { r = 255; gr = Math.round(255 - (t - 0.75) / 0.25 * 255); b = 0; }
     d[i] = r; d[i + 1] = gr; d[i + 2] = b;
-    d[i + 3] = Math.min(210, a + 50);
+    // High, near-uniform opacity so the colours are clearly visible over the
+    // dark landing page (the old alpha-scaled version was barely visible).
+    d[i + 3] = 235;
   }
   ctx.putImageData(img, 0, 0);
 }
@@ -142,7 +145,7 @@ export default function HeatmapTab() {
         <p className="text-xs text-slate-500 mb-3">Directional — shows where clicks cluster on the page. The whole block scrolls together.</p>
         <div ref={wrapRef} className="relative mx-auto overflow-hidden rounded-lg" style={{ width: frameWidth, maxWidth: '100%' }}>
           <iframe title="Landing page" src={LANDING_URL} className="w-full block" style={{ height: `${FRAME_H}px`, border: 'none' }} />
-          <canvas ref={canvasRef} className="absolute top-0 left-0 w-full pointer-events-none" style={{ height: `${FRAME_H}px`, mixBlendMode: 'screen' }} />
+          <canvas ref={canvasRef} className="absolute top-0 left-0 w-full pointer-events-none" style={{ height: `${FRAME_H}px`, opacity: 0.7 }} />
         </div>
       </div>
     </div>
